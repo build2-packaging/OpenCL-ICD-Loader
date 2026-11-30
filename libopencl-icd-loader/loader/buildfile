@@ -99,6 +99,12 @@ c.poptions += -DCL_TARGET_OPENCL_VERSION=310                \
 #
 objs{*}: c.poptions += -DCL_ENABLE_LOADER_MANAGED_DISPATCH -DCL_SHARED_BUILD
 
+# Upstream passes the calloc() arguments in the transposed order, which is
+# harmless.
+#
+if ($c.id == 'gcc' && $c.version.major >= 14)
+  c.coptions += -Wno-calloc-transposed-args
+
 # Besides upstream's cfgmgr32 and runtimeobject, advapi32 (registry) and
 # ole32 (StringFromGUID2) are needed. CMake links them implicitly.
 #
