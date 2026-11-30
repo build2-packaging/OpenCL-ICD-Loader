@@ -1,0 +1,3 @@
+import libs = libopencl-icd-loader%lib{opencl-icd-loader}
+
+exe{driver}: {h c}{**} $libs testscript{**}

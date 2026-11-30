@@ -1,0 +1,7 @@
+project = libopencl-icd-loader
+
+using version
+using config
+using test
+using install
+using dist
