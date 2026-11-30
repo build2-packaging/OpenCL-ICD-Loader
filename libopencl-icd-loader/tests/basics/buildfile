@@ -1,3 +1,5 @@
-import libs = libopencl-icd-loader%lib{opencl-icd-loader}
+import libs = libopencl-icd-loader%lib{OpenCL}
 
 exe{driver}: {h c}{**} $libs testscript{**}
+
+c.poptions += -DCL_TARGET_OPENCL_VERSION=310
