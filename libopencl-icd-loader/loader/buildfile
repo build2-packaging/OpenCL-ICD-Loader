@@ -1,41 +1,135 @@
+using autoconf
+
 intf_libs = # Interface dependencies.
 impl_libs = # Implementation dependencies.
-#import xxxx_libs += libhello%lib{hello}
+import intf_libs = libopencl-headers%lib{opencl-headers}
 
-lib{opencl-icd-loader}: {h c}{**} $impl_libs $intf_libs
+windows = ($c.target.class == 'windows')
+linux   = ($c.target.class == 'linux')
+bsd     = ($c.target.class == 'bsd')
+macos   = ($c.target.class == 'macos')
+mingw   = ($c.target.system == 'mingw32')
+
+mingw_i686 = ($mingw && $regex.match($c.target.cpu, 'i[3-6]86'))
+
+./: lib{OpenCL}
+
+lib{OpenCL}: {h c}{** -icd_cmake_config -linux/** -windows/**} \
+             h{icd_cmake_config} $impl_libs $intf_libs
+
+# Upstream uses the windows/ sources on Windows and the linux/ sources
+# everywhere else.
+#
+lib{OpenCL}: {h c}{windows/*}: include = $windows
+lib{OpenCL}: c{linux/*}: include = (!$windows)
+
+# Upstream's curated export lists: the .def files on Windows (stdcall
+# decorated for 32-bit MinGW) and the version script on Linux and BSD.
+#
+libs{OpenCL}: def{windows/OpenCL}: include = ($windows && !$mingw_i686)
+libs{OpenCL}: def{windows/OpenCL-mingw-i686}: include = $mingw_i686
+libs{OpenCL}: file{linux/icd_exports.map}: include = adhoc
+
+if ($linux || $bsd)
+  libs{OpenCL}: c.loptions += \
+    "-Wl,--version-script=$src_base/linux/icd_exports.map"
+
+h{icd_cmake_config}: in{icd_cmake_config}
+{
+  autoconf.flavor = cmake
+}
 
 # Build options.
 #
-c.poptions =+ "-I$out_root" "-I$src_root"
+c.poptions =+ "-I$out_base" "-I$src_base"
 
-#obja{*}: c.poptions += -DLOADER_STATIC_BUILD
-#objs{*}: c.poptions += -DLOADER_SHARED_BUILD
+c.poptions += -DCL_TARGET_OPENCL_VERSION=310                \
+              -DCL_NO_NON_ICD_DISPATCH_EXTENSION_PROTOTYPES \
+              -DOPENCL_ICD_LOADER_VERSION_MAJOR=3           \
+              -DOPENCL_ICD_LOADER_VERSION_MINOR=1           \
+              -DOPENCL_ICD_LOADER_VERSION_REV=0             \
+              -DCL_ENABLE_LAYERS
+
+# Upstream only enables the loader managed dispatch for the shared build.
+#
+objs{*}: c.poptions += -DCL_ENABLE_LOADER_MANAGED_DISPATCH -DCL_SHARED_BUILD
+
+# Besides upstream's cfgmgr32 and runtimeobject, advapi32 (registry) and
+# ole32 (StringFromGUID2) are needed. CMake links them implicitly.
+#
+# With MSVC cfgmgr32 and runtimeobject are pulled in with #pragma comment
+# (msvc-libs.h) so that they do not go through the installed pkg-config
+# file (https://github.com/build2/build2/issues/557).
+#
+if $windows
+{
+  if $mingw
+    c.libs += -lcfgmgr32 -lruntimeobject -ladvapi32 -lole32
+  else
+  {
+    c.libs += advapi32.lib ole32.lib
+
+    if ($c.class == 'gcc')
+      c.poptions += -include "$src_base/msvc-libs.h"
+    else
+      c.poptions += "/FI$src_base/msvc-libs.h"
+  }
+}
+else
+  c.libs += -ldl -pthread
 
 # Export options.
 #
-lib{opencl-icd-loader}:
+lib{OpenCL}:
 {
-  c.export.poptions = "-I$out_root" "-I$src_root"
   c.export.libs = $intf_libs
 }
 
-#liba{opencl-icd-loader}: c.export.poptions += -DLOADER_STATIC
-#libs{opencl-icd-loader}: c.export.poptions += -DLOADER_SHARED
+# Upstream's fixed loader library version (VERSION, with SOVERSION being its
+# major component), which applications and the ICD mechanism rely on
+# (libOpenCL.so.1, libOpenCL.1.dylib, OpenCL.dll). It is unrelated to the
+# package version.
+#
+lib_version.major = 1
+lib_version.minor = 0
+lib_version.patch = 0
+lib_version = "$(lib_version.major).$(lib_version.minor).$(lib_version.patch)"
 
 # For pre-releases use the complete version to make sure they cannot
 # be used in place of another pre-release or the final version. See
 # the version module for details on the version.* variable values.
 #
-if $version.pre_release
-  lib{opencl-icd-loader}: bin.lib.version = "-$version.project_id"
-else
-  lib{opencl-icd-loader}: bin.lib.version = "-$version.major.$version.minor"
-
-# Install into the loader/ subdirectory of, say, /usr/include/
-# recreating subdirectories.
+# Otherwise match upstream's library names.
 #
-h{*}:
+if $version.pre_release
+  lib{OpenCL}: bin.lib.version = "-$version.project_id"
+elif $macos
+  lib{OpenCL}: bin.lib.version = ".$lib_version.major"
+elif $bsd
+  libs{OpenCL}: extension = "so.$lib_version.major"
+else
+  lib{OpenCL}: bin.lib.version = @"" linux@"$lib_version"
+
+# Also embed the library version where CMake does: as the dylib compatibility
+# and current versions on macOS and as the DLL image version on Windows.
+#
+if $macos
+  libs{OpenCL}: c.loptions += "-Wl,-compatibility_version,$lib_version" \
+                              "-Wl,-current_version,$lib_version"
+elif $mingw
+  libs{OpenCL}: c.loptions += \
+    "-Wl,--major-image-version,$lib_version.major" \
+    "-Wl,--minor-image-version,$lib_version.minor"
+elif $windows
+  libs{OpenCL}: c.loptions += \
+    "/VERSION:$(lib_version.major).$(lib_version.minor)"
+
+if $mingw
 {
-  install         = include/loader/
-  install.subdirs = true
+  libs{OpenCL}: bin.lib.prefix =
+  libs{OpenCL}: c.loptions += -Wl,--disable-stdcall-fixup
 }
+
+# Private headers are not installed.
+#
+h{*}: install = false
