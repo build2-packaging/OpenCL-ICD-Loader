@@ -1,15 +1,19 @@
 : 1
 name: cllayerinfo
-version: 0.1.0-a.0.z
+version: 2026.5.29-a.0.z
+upstream-version: 2026.05.29
 language: c
-project: build2-OpenCL-ICD-Loader
-summary: OpenCL<sup>TM</sup> ICD Loader
+project: opencl
+summary: Utility that lists the OpenCL layers enabled in the ICD loader
+topics: khronos, opencl, icd, layers, c
 license: Apache-2.0 ; Apache License 2.0.
 description-file: README.md
 package-description-file: PACKAGE-README.md
-url: https://example.org/upstream
-email: upstream@example.org
-package-url: https://github.com/build2-packaging/build2-OpenCL-ICD-Loader
+url: https://github.com/KhronosGroup/OpenCL-ICD-Loader
+doc-url: https://registry.khronos.org/OpenCL/
+src-url: https://github.com/KhronosGroup/OpenCL-ICD-Loader
+package-url: https://github.com/build2-packaging/OpenCL-ICD-Loader
 package-email: packaging@build2.org ; Mailing list.
 depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
+depends: libopencl-headers >= 2026.5.29
