@@ -1,45 +1,16 @@
-# cllayerinfo-tests - An executable
+# cllayerinfo-tests - Utility that lists the OpenCL layers enabled in the ICD loader (tests)
 
-This is a `build2` package for the [`<UPSTREAM-NAME>`](https://<UPSTREAM-URL>)
-executable. It is a <SUMMARY-OF-FUNCTIONALITY>.
-
-Note that the `cllayerinfo-tests` executable in this package provides `build2` metadata.
-
-
-## Usage
-
-To start using `cllayerinfo-tests` in your project, add the following build-time
-`depends` value to your `manifest`, adjusting the version constraint as
-appropriate:
-
-```
-depends: * cllayerinfo-tests ^<VERSION>
-```
-
-Then import the executable in your `buildfile`:
-
-```
-import! [metadata] <TARGET> = cllayerinfo-tests%exe{<TARGET>}
-```
+This is a `build2` package containing the test suite for the
+[`OpenCL-ICD-Loader`](https://github.com/KhronosGroup/OpenCL-ICD-Loader)
+`cllayerinfo` executable. It runs `cllayerinfo` with upstream's print layer
+test fixture configured through `OPENCL_LAYERS`.
 
 
 ## Importable targets
 
-This package provides the following importable targets:
-
-```
-exe{<TARGET>}
-```
-
-<DESCRIPTION-OF-IMPORTABLE-TARGETS>
+This package exports no targets.
 
 
 ## Configuration variables
 
-This package provides the following configuration variables:
-
-```
-[bool] config.cllayerinfo_tests.<VARIABLE> ?= false
-```
-
-<DESCRIPTION-OF-CONFIG-VARIABLES>
+This package provides no configuration variables.

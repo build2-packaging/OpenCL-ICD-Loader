@@ -14,6 +14,7 @@ doc-url: https://registry.khronos.org/OpenCL/
 src-url: https://github.com/KhronosGroup/OpenCL-ICD-Loader
 package-url: https://github.com/build2-packaging/OpenCL-ICD-Loader
 package-email: packaging@build2.org ; Mailing list.
+tests: cllayerinfo-tests == $
 depends: * build2 >= 0.18.0
 depends: * bpkg >= 0.18.0
 depends: libopencl-headers >= 2026.5.29
