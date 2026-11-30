@@ -3,3 +3,6 @@ location: libopencl-icd-loader/
 
 :
 location: cllayerinfo/
+
+:
+location: cllayerinfo-tests/
