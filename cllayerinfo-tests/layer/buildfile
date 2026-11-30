@@ -1,0 +1,17 @@
+import libs = libopencl-headers%lib{opencl-headers}
+
+./: testscript $t libs{PrintLayer}
+
+# Layer that the test lists through OPENCL_LAYERS.
+#
+libs{PrintLayer}: {h c}{**} $libs
+libs{PrintLayer}: def{icd_print_layer}: \
+  include = ($c.target.class == 'windows')
+libs{PrintLayer}: file{icd_print_layer.map}: include = adhoc
+libs{PrintLayer}: install = false
+
+if ($c.target.class == 'linux' || $c.target.class == 'bsd')
+  libs{PrintLayer}: c.loptions += \
+    "-Wl,--version-script=$src_base/icd_print_layer.map"
+
+c.poptions += -DCL_TARGET_OPENCL_VERSION=310

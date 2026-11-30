@@ -1,0 +1,11 @@
+layer = $path(libs{PrintLayer})
+
+: print-layer
+:
+: List the layer and the information it reports about itself.
+:
+env "OPENCL_LAYERS=$layer" -- $* >>"EOO"
+$layer:
+	CL_LAYER_API_VERSION: 100
+	CL_LAYER_NAME: print_layer
+EOO
