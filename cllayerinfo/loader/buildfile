@@ -1,6 +1,57 @@
+using autoconf
+
 libs =
-#import libs += libhello%lib{hello}
+import libs += libopencl-headers%lib{opencl-headers}
 
-exe{cllayerinfo}: {h c}{**} $libs
+windows = ($c.target.class == 'windows')
+mingw   = ($c.target.system == 'mingw32')
 
-c.poptions =+ "-I$out_root" "-I$src_root"
+./: exe{cllayerinfo}
+
+# The tool is built from the loader sources (rather than linking the
+# loader library) with CL_LAYER_INFO defined.
+#
+exe{cllayerinfo}: {h c}{** -icd_cmake_config -linux/** -windows/**} \
+                  h{icd_cmake_config} $libs
+
+# Upstream uses the windows/ sources on Windows and the linux/ sources
+# everywhere else.
+#
+exe{cllayerinfo}: {h c}{windows/*}: include = $windows
+exe{cllayerinfo}: c{linux/*}: include = (!$windows)
+
+h{icd_cmake_config}: in{icd_cmake_config}
+{
+  autoconf.flavor = cmake
+}
+
+c.poptions =+ "-I$out_base" "-I$src_base"
+
+# Same as the shared loader build, matching upstream.
+#
+c.poptions += -DCL_LAYER_INFO                               \
+              -DCL_TARGET_OPENCL_VERSION=310                \
+              -DCL_NO_NON_ICD_DISPATCH_EXTENSION_PROTOTYPES \
+              -DOPENCL_ICD_LOADER_VERSION_MAJOR=3           \
+              -DOPENCL_ICD_LOADER_VERSION_MINOR=1           \
+              -DOPENCL_ICD_LOADER_VERSION_REV=0             \
+              -DCL_ENABLE_LAYERS                            \
+              -DCL_ENABLE_LOADER_MANAGED_DISPATCH           \
+              -DCL_SHARED_BUILD
+
+# Besides upstream's cfgmgr32 and runtimeobject, advapi32 (registry) and
+# ole32 (StringFromGUID2) are needed. CMake links them implicitly.
+#
+if $windows
+{
+  if $mingw
+    c.libs += -lcfgmgr32 -lruntimeobject -ladvapi32 -lole32
+  else
+    c.libs += cfgmgr32.lib runtimeobject.lib advapi32.lib ole32.lib
+}
+else
+  c.libs += -ldl -pthread
+
+# Private headers are not installed.
+#
+h{*}: install = false
