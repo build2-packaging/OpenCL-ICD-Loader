@@ -1,9 +1,10 @@
-# cllayerinfo - OpenCL<sup>TM</sup> ICD Loader
+# cllayerinfo - Utility that lists the OpenCL layers enabled in the ICD loader
 
-This is a `build2` package for the [`<UPSTREAM-NAME>`](https://<UPSTREAM-URL>)
-executable. It is a <SUMMARY-OF-FUNCTIONALITY>.
-
-Note that the `cllayerinfo` executable in this package provides `build2` metadata.
+This is a `build2` package for the `cllayerinfo` executable from
+[`OpenCL-ICD-Loader`](https://github.com/KhronosGroup/OpenCL-ICD-Loader).
+It initializes the OpenCL ICD loader's layer support and prints the name and
+API version of every layer that would be loaded, as configured through the
+`OPENCL_LAYERS` environment variable.
 
 
 ## Usage
@@ -13,13 +14,13 @@ To start using `cllayerinfo` in your project, add the following build-time
 appropriate:
 
 ```
-depends: * cllayerinfo ^<VERSION>
+depends: * cllayerinfo >= 2026.5.29
 ```
 
 Then import the executable in your `buildfile`:
 
 ```
-import! [metadata] <TARGET> = cllayerinfo%exe{<TARGET>}
+import! cllayerinfo = cllayerinfo%exe{cllayerinfo}
 ```
 
 
@@ -28,18 +29,12 @@ import! [metadata] <TARGET> = cllayerinfo%exe{<TARGET>}
 This package provides the following importable targets:
 
 ```
-exe{<TARGET>}
+exe{cllayerinfo}
 ```
 
-<DESCRIPTION-OF-IMPORTABLE-TARGETS>
+The layer information utility, built from the loader sources.
 
 
 ## Configuration variables
 
-This package provides the following configuration variables:
-
-```
-[bool] config.cllayerinfo.<VARIABLE> ?= false
-```
-
-<DESCRIPTION-OF-CONFIG-VARIABLES>
+This package has no configuration variables.
