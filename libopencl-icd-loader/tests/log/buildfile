@@ -1,0 +1,13 @@
+import libs = libopencl-headers%lib{opencl-headers}
+
+# The test log shared by the test driver and the stub ICDs (one copy of the
+# log state, hence a shared library).
+#
+./: libs{IcdLog}
+
+libs{IcdLog}: c{icd_test_log} ../inc/platform/h{icd_test_log} $libs
+
+c.poptions += "-I$src_root/inc" -DCL_TARGET_OPENCL_VERSION=310
+
+if ($c.target.class == 'windows')
+  c.poptions += -D_CRT_SECURE_NO_WARNINGS

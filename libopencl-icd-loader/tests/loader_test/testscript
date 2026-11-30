@@ -1,0 +1,18 @@
+# The test compares the API calls it logs with those logged by the stub ICD
+# and fails on a mismatch.
+#
+stub = $path(../driver_stub/libs{OpenCLDriverStub})
+stub_icd2 = $path(../driver_stub/libs{OpenCLDriverStubICD2})
+
+: icd
+:
+env "OCL_ICD_FILENAMES=$stub" -- $* >! \
+  &icd_test_app_log.txt &icd_test_stub_log.txt
+
+: icd2
+:
+env "OCL_ICD_FILENAMES=$stub_icd2"                 \
+    APP_LOG_FILE=icd_test_app_log_icd2.txt        \
+    APP_STUB_FILE=icd_test_stub_log_icd2.txt      \
+    APP_PLATFORM=ICD_LOADER_TEST_OPENCL_STUB_ICD2 \
+    -- $* >! &icd_test_app_log_icd2.txt &icd_test_stub_log_icd2.txt

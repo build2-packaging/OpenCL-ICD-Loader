@@ -1,0 +1,9 @@
+import libs = libopencl-icd-loader%lib{OpenCL}
+
+include ../log/ ../driver_stub/
+
+exe{icd_loader_test}: {h c}{**} ../log/libs{IcdLog} $libs testscript
+exe{icd_loader_test}: ../driver_stub/libs{OpenCLDriverStub OpenCLDriverStubICD2}: \
+  include = adhoc
+
+c.poptions += "-I$src_root/inc" -DCL_TARGET_OPENCL_VERSION=310

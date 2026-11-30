@@ -1,0 +1,13 @@
+plugin = $path(libs{CLPlugin})
+stub_icd2 = $path(../driver_stub/libs{OpenCLDriverStubICD2})
+
+# The DLL directories to prepend to PATH (only set on Windows, see
+# buildfile).
+#
+: load-unload
+:
+: Load, initialize, and unload a plugin linked to the loader several times,
+: with the plugin enumerating the stub ICD platform each time.
+:
+env "PATH=$string.merge($dll_dirs $getenv(PATH), ';')" \
+    "PLUGIN=$plugin" "OCL_ICD_FILENAMES=$stub_icd2" -- $* >!

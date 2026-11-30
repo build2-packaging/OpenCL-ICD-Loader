@@ -1,0 +1,25 @@
+import libs = libopencl-headers%lib{opencl-headers}
+
+include ../log/
+
+c.poptions += "-I$src_root/inc" -DCL_TARGET_OPENCL_VERSION=310
+
+# Stub ICDs loaded by the tests through OCL_ICD_FILENAMES, one built with
+# cl_khr_icd2 support.
+#
+stubs = OpenCLDriverStub OpenCLDriverStubICD2
+
+./: libs{$stubs}
+
+for s: cl cl_ext cl_gl icd
+{
+  libs{OpenCLDriverStub}: objs{$s}
+  libs{OpenCLDriverStubICD2}: objs{$s-icd2}
+
+  objs{$s}: c{$s} $libs
+  objs{$s-icd2}: c{$s} $libs
+  objs{$s-icd2}: c.poptions += -DCL_ENABLE_ICD2=1
+}
+
+libs{$stubs}: h{icd_structs rename_api} ../log/libs{IcdLog} $libs
+libs{$stubs}: def{driver_stub}: include = ($c.target.class == 'windows')

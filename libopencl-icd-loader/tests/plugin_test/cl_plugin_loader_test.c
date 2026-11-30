@@ -1,0 +1,1 @@
+../../../upstream/test/plugin_test/cl_plugin_loader_test.c

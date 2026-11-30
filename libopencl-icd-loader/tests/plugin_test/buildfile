@@ -1,0 +1,62 @@
+using autoconf
+
+import libs = libopencl-icd-loader%lib{OpenCL}
+
+include ../driver_stub/
+
+windows = ($c.target.class == 'windows')
+mingw   = ($c.target.system == 'mingw32')
+
+mingw_i686 = ($mingw && $regex.match($c.target.cpu, 'i[3-6]86'))
+
+# The plugin links the loader, so a shared plugin needs the shared loader.
+#
+./: exe{cl_plugin_loader_test}: include = ($bin.lib != 'static')
+
+# The test driver uses the loader's own library loading sources to
+# repeatedly load and unload the plugin.
+#
+exe{cl_plugin_loader_test}: c{cl_plugin_loader_test icd_trace} \
+                            h{cl_plugin icd_envvars icd_library icd_trace} \
+                            h{icd_cmake_config} testscript
+exe{cl_plugin_loader_test}: {h c}{windows/*}: include = $windows
+exe{cl_plugin_loader_test}: c{linux/*}: include = (!$windows)
+exe{cl_plugin_loader_test}: libs{CLPlugin} \
+                            ../driver_stub/libs{OpenCLDriverStubICD2}: \
+  include = adhoc
+
+# On Windows the DLLs that the plugin and the stub ICD depend on (the loader
+# and the test log) are not next to them and the test looks them up in PATH.
+#
+testscript{*}: dll_dirs = [dir_paths]
+
+if $windows
+{
+  import! [rule_hint=c.link] loader = libopencl-icd-loader%lib{OpenCL}
+  testscript{*}: dll_dirs = [dir_paths] $name.directory($loader) $out_root/log/
+}
+
+libs{CLPlugin}: c{cl_plugin} h{cl_plugin} $libs
+libs{CLPlugin}: def{CLPlugin}: include = ($windows && !$mingw_i686)
+libs{CLPlugin}: def{CLPlugin-mingw-i686}: include = $mingw_i686
+
+h{icd_cmake_config}: in{icd_cmake_config}
+{
+  autoconf.flavor = cmake
+}
+
+c.poptions =+ "-I$out_base" "-I$src_base"
+c.poptions += -DCL_TARGET_OPENCL_VERSION=310
+
+# The Windows sources use advapi32 (process token queries), which CMake links
+# implicitly.
+#
+if $windows
+{
+  if $mingw
+    c.libs += -ladvapi32
+  else
+    c.libs += advapi32.lib
+}
+else
+  c.libs += -ldl

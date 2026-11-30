@@ -1,6 +1,7 @@
 # Test executables.
 #
-driver
+loader_test/icd_loader_test
+plugin_test/cl_plugin_loader_test
 
 # Testscript output directories (can be symlinks).
 #
