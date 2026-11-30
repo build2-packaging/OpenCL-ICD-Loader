@@ -34,6 +34,51 @@ if ($linux || $bsd)
   libs{OpenCL}: c.loptions += \
     "-Wl,--version-script=$src_base/linux/icd_exports.map"
 
+# Embed upstream's DLL version resource (OpenCL.rc). With MSVC the
+# resource is compiled with rc and converted to an object with cvtres,
+# which ships next to link.exe. With MinGW windres writes the object
+# directly. As with CMake, the resource compiler gets the compile
+# definitions (the resource uses the loader version macros).
+#
+define rc: file
+rc{*}: extension = rc
+
+msvc_rc = ($c.target.system == 'win32-msvc' && $bin.ld.id == 'msvc')
+embed_rc = ($mingw || $msvc_rc)
+
+if $msvc_rc
+{
+  cvtres = $directory($effect($bin.ld.path))/cvtres
+  rc_sys_hdr_dirs = $regex.apply($c.sys_hdr_dirs, '(.+)', '/I\1')
+
+  if ($c.target.cpu == 'x86_64')
+    cvtres_machine = X64
+  elif ($c.target.cpu == 'aarch64')
+    cvtres_machine = ARM64
+  else
+    cvtres_machine = X86
+}
+
+libs{OpenCL}: objs{OpenCL-res}: include = $embed_rc
+lib{OpenCL}: rc{windows/OpenCL}: include = adhoc
+
+objs{OpenCL-res.obj}: rc{windows/OpenCL} h{icd_version}
+%
+if $mingw
+{{
+  diag rc ($<[0])
+  $bin.rc.path $regex.filter_match($c.poptions, '-D.+') -I $src_base \
+    -O coff -o $path($>) $path($<[0])
+}}
+else
+{{
+  diag rc ($<[0])
+  $bin.rc.path /nologo $regex.filter_match($c.poptions, '-D.+') \
+    /I $src_base $rc_sys_hdr_dirs \
+    /fo $~/OpenCL.res $path($<[0]) &$~/OpenCL.res
+  $cvtres /nologo /machine:$cvtres_machine "/out:$path($>)" $~/OpenCL.res
+}}
+
 h{icd_cmake_config}: in{icd_cmake_config}
 {
   autoconf.flavor = cmake

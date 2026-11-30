@@ -4,6 +4,12 @@
 
 using c
 
+# The MSVC resource compiler for the OpenCL.rc DLL version resource (MinGW
+# loads windres as part of the c module).
+#
+if ($c.target.system == 'win32-msvc')
+  using bin.rc
+
 h{*}: extension = h
 c{*}: extension = c
 
