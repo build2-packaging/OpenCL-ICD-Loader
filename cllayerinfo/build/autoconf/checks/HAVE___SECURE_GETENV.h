@@ -1,0 +1,1 @@
+../../../../libopencl-icd-loader/build/autoconf/checks/HAVE___SECURE_GETENV.h
