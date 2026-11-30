@@ -1,0 +1,1 @@
+../../../upstream/loader/windows/adapter.h
