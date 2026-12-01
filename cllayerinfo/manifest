@@ -1,6 +1,6 @@
 : 1
 name: cllayerinfo
-version: 2026.5.29-a.0.z
+version: 2026.5.29
 upstream-version: 2026.05.29
 language: c
 project: opencl
