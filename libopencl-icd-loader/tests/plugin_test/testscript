@@ -9,5 +9,5 @@ stub_icd2 = $path(../driver_stub/libs{OpenCLDriverStubICD2})
 : Load, initialize, and unload a plugin linked to the loader several times,
 : with the plugin enumerating the stub ICD platform each time.
 :
-env "PATH=$string.merge($dll_dirs $getenv(PATH), ';')" \
+env "PATH=$regex.merge($dll_dirs $getenv(PATH), '(.+)', '\1', ';')" \
     "PLUGIN=$plugin" "OCL_ICD_FILENAMES=$stub_icd2" -- $* >!

@@ -1,6 +1,6 @@
 : 1
 name: libopencl-icd-loader
-version: 2026.5.29
+version: 2026.5.29+1
 upstream-version: 2026.05.29
 language: c
 project: opencl
