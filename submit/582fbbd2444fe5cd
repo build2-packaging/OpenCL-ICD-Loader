@@ -1,0 +1,8 @@
+: 1
+name: libopencl-icd-loader
+version: 2026.5.29+2
+upstream-version: 2026.05.29
+language: c
+project: opencl
+summary: The OpenCL ICD loader
+license: Apache-2.0; Apache License 2.0.

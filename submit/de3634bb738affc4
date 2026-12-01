@@ -1,0 +1,8 @@
+: 1
+name: cllayerinfo
+version: 2026.5.29+2
+upstream-version: 2026.05.29
+language: c
+project: opencl
+summary: Utility that lists the OpenCL layers enabled in the ICD loader
+license: Apache-2.0; Apache License 2.0.
