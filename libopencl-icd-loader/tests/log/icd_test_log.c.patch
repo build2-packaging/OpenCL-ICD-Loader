@@ -1,0 +1,18 @@
+--- icd_test_log.c.orig	2026-11-29 22:29:42
++++ icd_test_log.c	2026-12-01 15:11:19
+@@ -131,7 +131,6 @@
+     char *source = NULL;
+ 
+     fp = fopen(filename, "rb");
+-    log_freeenv(filename);
+ 
+     if (fp) {
+         size_t fsize = 0;
+@@ -154,6 +153,7 @@
+         fclose(fp);
+     }
+ 
++    log_freeenv(filename);
+     return source;
+ }
+ 

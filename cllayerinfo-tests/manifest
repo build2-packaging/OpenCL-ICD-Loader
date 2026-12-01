@@ -1,6 +1,6 @@
 : 1
 name: cllayerinfo-tests
-version: 2026.5.29+1
+version: 2026.5.29+2
 upstream-version: 2026.05.29
 language: c
 project: opencl
